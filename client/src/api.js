@@ -3,11 +3,20 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replac
   '',
 );
 
-export async function getApiData(path, { signal } = {}) {
+export async function getApiData(path, { signal, method = 'GET', body } = {}) {
   let response;
 
   try {
-    response = await fetch(`${API_URL}${path}`, { signal });
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      signal,
+      ...(body === undefined
+        ? {}
+        : {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          }),
+    });
   } catch (error) {
     if (error.name === 'AbortError') {
       throw error;
@@ -32,6 +41,10 @@ export async function getApiData(path, { signal } = {}) {
   }
 
   return payload;
+}
+
+export function postApiData(path, body, { signal } = {}) {
+  return getApiData(path, { method: 'POST', body, signal });
 }
 
 export function getBooks({ genreId, search, signal }) {

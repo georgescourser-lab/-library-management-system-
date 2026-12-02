@@ -30,16 +30,6 @@ export default function HomePage() {
 
   return (
     <div className="site-shell">
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="The Reading Room home">
-          <span className="brand-mark" aria-hidden="true">R</span>
-          <span className="brand-name">THE READING ROOM</span>
-        </Link>
-        <a className="header-note" href="#catalogue">
-          A library for the curious <span aria-hidden="true">↘</span>
-        </a>
-      </header>
-
       <main>
         <section className="hero">
           <div className="hero-copy">

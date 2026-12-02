@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getBook } from '../api.js';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 const coverStyles = ['cover-olive', 'cover-rust', 'cover-blue', 'cover-plum'];
 
@@ -11,9 +12,11 @@ function getCoverStyle(id = '') {
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { books, addBook, removeBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const isSaved = book && books.some((savedBook) => savedBook.id === book.id);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -39,16 +42,6 @@ export default function BookDetail() {
 
   return (
     <div className="site-shell detail-shell">
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="The Reading Room home">
-          <span className="brand-mark" aria-hidden="true">R</span>
-          <span className="brand-name">THE READING ROOM</span>
-        </Link>
-        <Link className="header-note" to="/">
-          <span aria-hidden="true">←</span> Back to the shelves
-        </Link>
-      </header>
-
       <main className="detail-main">
         <Link className="back-link" to="/">
           <span aria-hidden="true">←</span> ALL BOOKS
@@ -119,6 +112,16 @@ export default function BookDetail() {
               <Link className="button button-dark" to="/">
                 Keep exploring <span aria-hidden="true">↗</span>
               </Link>
+              <button
+                className={`button button-outline detail-save-button${isSaved ? ' is-saved' : ''}`}
+                type="button"
+                onClick={() =>
+                  isSaved ? removeBook(book.id) : addBook(book)
+                }
+                aria-pressed={Boolean(isSaved)}
+              >
+                {isSaved ? '♥ Saved to your list' : '＋ Add to reading list'}
+              </button>
             </div>
           </article>
         )}
