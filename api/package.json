@@ -11,7 +11,9 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "test": "vitest run",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run src test/roles.guard.spec.ts test/books.service.spec.ts",
+    "test:e2e": "node test/e2e/run.mjs",
     "lint": "oxlint src test"
   },
   "dependencies": {
