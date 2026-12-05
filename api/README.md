@@ -27,4 +27,31 @@ The initial migration creates three bookable spaces. Borrow requests default to 
 
 Registration always creates a `PATRON`; it does not accept a role. To grant librarian access, update that user's `role` to `LIBRARIAN` in the database through a trusted administrative process. Public signup must not be able to grant elevated privileges.
 
+## Testing
+
+- `npm test` runs unit and end-to-end tests.
+- `npm run test:e2e` runs the HTTP-level authorization and booking tests. The suite applies migrations to a separate disposable SQLite database, starts the real Nest application, and removes the database when complete.
+
+The end-to-end suite verifies that patrons cannot access librarian routes, registration cannot assign a privileged role, and overlapping bookings return HTTP 409 while adjacent time slots remain bookable.
+
+## Production deployment
+
+The repository includes a Render Blueprint at the root and a Vercel rewrite config in `client/vercel.json`.
+
+### Render API
+
+1. Create a Render Blueprint from this repository and deploy the `library-api` web service. The Blueprint uses a paid single-instance service with a persistent disk: SQLite data must not be stored on a Render free instance or ephemeral filesystem.
+2. The service builds with `npm ci`, `npm run prisma:generate`, and `npm run build`. Its start command runs `npm run db:deploy` before `npm run start:prod`; migrations therefore run at startup against the mounted persistent disk.
+3. After the Vercel project is deployed, set Render's `CORS_ORIGIN` to the exact client origin. Multiple comma-separated origins can be used for production and preview domains.
+4. Keep the service at one instance while using its SQLite disk. For horizontal scaling, migrate to a shared database such as PostgreSQL and update the Prisma provider/migrations first.
+
+### Vercel client
+
+1. Import the repository as a Vercel project and set the project Root Directory to `client`.
+2. Use the Vite framework preset, `npm run build`, and `dist` as the output directory.
+3. Set `VITE_API_URL` to the deployed Render API origin for Production and Preview environments. This value is embedded in the client at build time; it is not a secret.
+4. Copy the deployed Vercel origin into the Render `CORS_ORIGIN` setting and redeploy the API.
+
+For local development, set `CORS_ORIGIN` in `api/.env` to the browser origin (the example uses `http://localhost:5173`). Never put JWT secrets or database credentials in the client environment.
+
 Validation rejects unknown fields. Book list pagination defaults to page 1 and 10 items per page, with a maximum page size of 100. Search matches book titles and authors.

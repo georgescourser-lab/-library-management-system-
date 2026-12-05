@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: library-api
+    runtime: node
+    plan: starter
+    rootDir: api
+    buildCommand: npm ci && npm run prisma:generate && npm run build
+    startCommand: npm run db:deploy && npm run start:prod
+    disk:
+      name: library-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        value: file:/var/data/library.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: '3600'
+      - key: CORS_ORIGIN
+        sync: false
+      - key: BORROW_PERIOD_DAYS
+        value: '14'
+      - key: FINE_RATE_PER_DAY
+        value: '1'
