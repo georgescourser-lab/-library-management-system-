@@ -3,19 +3,25 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replac
   '',
 );
 
-export async function getApiData(path, { signal, method = 'GET', body } = {}) {
+export async function getApiData(
+  path,
+  { signal, method = 'GET', body, headers } = {},
+) {
   let response;
 
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       signal,
-      ...(body === undefined
+      ...(body === undefined && !headers
         ? {}
         : {
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
+            headers: {
+              ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+              ...headers,
+            },
           }),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch (error) {
     if (error.name === 'AbortError') {
@@ -43,8 +49,13 @@ export async function getApiData(path, { signal, method = 'GET', body } = {}) {
   return payload;
 }
 
-export function postApiData(path, body, { signal } = {}) {
-  return getApiData(path, { method: 'POST', body, signal });
+export function postApiData(path, body, { signal, token } = {}) {
+  return getApiData(path, {
+    method: 'POST',
+    body,
+    signal,
+    ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+  });
 }
 
 export function getBooks({ genreId, search, signal }) {
@@ -56,6 +67,10 @@ export function getBooks({ genreId, search, signal }) {
 
 export function getGenres({ signal } = {}) {
   return getApiData('/genres', { signal });
+}
+
+export function getSpaces({ signal } = {}) {
+  return getApiData('/bookings/spaces', { signal });
 }
 
 export function getBook(id, { signal } = {}) {

@@ -2,14 +2,16 @@
   "info": {
     "_postman_id": "2a63b227-6a1a-4f4c-9f4d-c3f72267f963",
     "name": "Library API",
-    "description": "Catalog CRUD, search and pagination, authentication, and librarian-only book writes.",
+    "description": "Catalog CRUD, authentication, borrowing requests, space bookings, and librarian administration.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
     { "key": "token", "value": "" },
     { "key": "genreId", "value": "" },
-    { "key": "bookId", "value": "" }
+    { "key": "bookId", "value": "" },
+    { "key": "spaceId", "value": "" },
+    { "key": "borrowRequestId", "value": "" }
   ],
   "item": [
     {
@@ -127,6 +129,84 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/users/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrow requests",
+      "item": [
+        {
+          "name": "Create borrow request (Patron)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookIds\": [\"{{bookId}}\"]\n}"
+            },
+            "url": "{{baseUrl}}/borrow-requests"
+          }
+        },
+        {
+          "name": "List borrow requests (Librarian)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/borrow-requests"
+          }
+        },
+        {
+          "name": "Update borrow status (Librarian)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RETURNED\"\n}"
+            },
+            "url": "{{baseUrl}}/borrow-requests/{{borrowRequestId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "List bookable spaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/spaces"
+          }
+        },
+        {
+          "name": "Create booking (Patron)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": \"{{spaceId}}\",\n  \"date\": \"2026-12-10\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:00\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "List bookings (Librarian)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings"
           }
         }
       ]

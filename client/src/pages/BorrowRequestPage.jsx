@@ -1,28 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { postApiData } from '../api.js';
+import { getAuthToken } from '../auth.js';
 import { useReadingList } from '../context/ReadingListContext.jsx';
-
-const REQUESTS_KEY = 'borrowRequests';
-
-function saveBorrowRequest(books) {
-  const existing = JSON.parse(localStorage.getItem(REQUESTS_KEY) || '[]');
-  if (!Array.isArray(existing)) {
-    throw new Error('Saved borrowing requests are invalid. Please clear the local request data and try again.');
-  }
-  existing.push({
-    requestedAt: new Date().toISOString(),
-    bookIds: books.map((book) => book.id),
-    titles: books.map((book) => book.title),
-  });
-  localStorage.setItem(REQUESTS_KEY, JSON.stringify(existing));
-}
 
 export default function BorrowRequestPage() {
   const { books } = useReadingList();
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setMessage('');
     setError('');
@@ -32,13 +20,18 @@ export default function BorrowRequestPage() {
       return;
     }
 
+    setSubmitting(true);
     try {
-      saveBorrowRequest(books);
-      setMessage(
-        'Your request is saved on this device only. The backend does not currently have a borrowing endpoint, so it has not been sent to the library.',
+      const request = await postApiData(
+        '/borrow-requests',
+        { bookIds: books.map((book) => book.id) },
+        { token: getAuthToken() },
       );
+      setMessage(`Borrow request submitted. Reference: ${request.id}`);
     } catch (requestError) {
       setError(requestError.message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -63,13 +56,13 @@ export default function BorrowRequestPage() {
             ))}
           </ul>
           <p className="local-only-note">
-            Borrowing requests are not connected to the backend yet. Submitting
-            stores a local draft on this device; it does not reserve copies.
+            Your request will be sent to the library for review. A request is
+            not approved until a librarian updates its status.
           </p>
           {message && <p className="form-success" role="status">{message}</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="button button-dark" type="submit">
-            Save request draft <span aria-hidden="true">→</span>
+          <button className="button button-dark" type="submit" disabled={submitting}>
+            {submitting ? 'Submitting...' : 'Submit borrow request'} <span aria-hidden="true">→</span>
           </button>
         </form>
       ) : (

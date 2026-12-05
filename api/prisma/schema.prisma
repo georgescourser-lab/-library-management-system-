@@ -12,27 +12,77 @@ enum UserRole {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BORROWED
+  RETURNED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
-  passwordHash String
-  role         UserRole @default(PATRON)
-  createdAt    DateTime @default(now())
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String
+  role           UserRole        @default(PATRON)
+  createdAt      DateTime        @default(now())
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 model Genre {
-  id          String @id @default(uuid())
-  name        String @unique
+  id          String  @id @default(uuid())
+  name        String  @unique
   description String?
   books       Book[]
 }
 
 model Book {
-  id          String @id @default(uuid())
-  title       String
-  author      String
-  isbn        String @unique
-  totalCopies Int
-  genreId     String
-  genre       Genre  @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  id             String          @id @default(uuid())
+  title          String
+  author         String
+  isbn           String          @unique
+  totalCopies    Int
+  genreId        String
+  genre          Genre           @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  borrowRequests BorrowRequest[]
+}
+
+model BorrowRequest {
+  id          String       @id @default(uuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  books       Book[]
+  status      BorrowStatus @default(PENDING)
+  requestedAt DateTime     @default(now())
+  dueDate     DateTime
+  returnedAt  DateTime?
+  fineAmount  Float        @default(0)
+
+  @@index([userId, status])
+}
+
+model Space {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  bookings Booking[]
+}
+
+model Booking {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  spaceId   String
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  startAt   DateTime
+  endAt     DateTime
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+
+  @@index([spaceId, startAt, endAt])
 }
